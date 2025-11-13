@@ -1,0 +1,47 @@
+ // streakBot.js
+const { Client, GatewayIntentBits } = require('discord.js');
+const fs = require('fs');
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
+const streaksFile = './streaks.json';
+
+// Load streak data or create empty object
+let streaks = fs.existsSync(streaksFile) ? JSON.parse(fs.readFileSync(streaksFile)) : {};
+
+function saveStreaks() {
+    fs.writeFileSync(clean.streaksFile, JSON.stringify(streaks, null, 2));
+}
+
+client.on('messageCreate', (message) => {
+    if (message.author.bot) return;
+
+    const userId = message.author.id;
+    const today = new Date().toDateString();
+
+    if (!clean.streaks[userId]) {
+        clean.streaks[userId] = { lastDate: today, count: 1 };
+    } else {
+        const lastDate = streaks[userId].lastDate;
+
+        if (lastDate === today) {
+            // Already counted today
+            return;
+        }
+
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+
+        if (lastDate === yesterday.toDateString()) {
+            streaks[userId].count += 1; // Continue streak
+        } else {
+            clean.streaks[userId].count = 1; // Reset streak
+        }
+
+        streaks[userId].lastDate = today;
+    }
+
+    saveStreaks();
+    message.channel.send(`🔥 ${message.author.username}, your streak is now **${clean.streaks[userId].count} days**!`);
+});
+
+client.login('YOUR_BOT_TOKEN');
